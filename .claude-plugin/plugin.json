@@ -1,0 +1,13 @@
+{
+  "name": "ground-up",
+  "version": "1.0.0",
+  "description": "First-principles lessons for a smart beginner: one topic, system, or codebase taught as an interactive HTML page. Manual only: /ground-up:ground-up <topic | path> [quick].",
+  "author": {
+    "name": "Legend101Zz",
+    "url": "https://github.com/Legend101Zz"
+  },
+  "homepage": "https://github.com/Legend101Zz/ground-up",
+  "repository": "https://github.com/Legend101Zz/ground-up",
+  "license": "MIT",
+  "keywords": ["learning", "teaching", "explainer", "first-principles", "interactive", "lesson", "skill"]
+}

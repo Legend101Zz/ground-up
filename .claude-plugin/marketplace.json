@@ -1,0 +1,16 @@
+{
+  "name": "ground-up",
+  "description": "The /ground-up skill: first-principles interactive lessons for a smart beginner.",
+  "owner": {
+    "name": "Legend101Zz",
+    "url": "https://github.com/Legend101Zz"
+  },
+  "plugins": [
+    {
+      "name": "ground-up",
+      "source": "./",
+      "description": "Teach one topic, system, or codebase from first principles as an illustrated, interactive HTML lesson.",
+      "version": "1.0.0"
+    }
+  ]
+}

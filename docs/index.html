@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ground Up lessons</title>
+<meta name="description" content="Example lessons made with /ground-up, a Claude Code skill that teaches one topic from first principles as an interactive page.">
+<style>
+:root { color-scheme: light; --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #807e78; --border: rgba(11,11,11,.10);
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; --sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #9a988f; --border: rgba(255,255,255,.10); } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 19px/1.66 var(--serif); }
+main { max-width: 720px; margin: 0 auto; padding: 64px 22px 96px; }
+.kicker { font: 600 12px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 18px; }
+h1 { font: 700 clamp(36px, 6vw, 54px)/1.05 var(--sans); letter-spacing: -.025em; margin: 0 0 14px; }
+.sub { font: italic 400 24px/1.3 var(--serif); color: var(--ink-2); margin: 0 0 28px; }
+a.card { display: block; text-decoration: none; color: inherit; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; margin: 24px 0; }
+a.card:hover { border-color: var(--ink-2); }
+a.card b { font: 650 20px/1.3 var(--sans); display: block; margin-bottom: 4px; }
+a.card span { font: 400 15px/1.55 var(--sans); color: var(--ink-2); }
+img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--border); margin-top: 14px; display: block; }
+p.small { font: 400 15px/1.6 var(--sans); color: var(--ink-2); }
+code { font: 14px ui-monospace, Menlo, monospace; }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">Ground Up</p>
+  <h1>Lessons from first principles</h1>
+  <p class="sub">Nothing used before it is explained. Nothing hard left out.</p>
+  <p>These pages were made by <code>/ground-up</code>, a Claude Code skill that teaches one topic, system or
+    codebase as a single interactive page for a smart beginner.</p>
+  <a class="card" href="perceptrons-loss-surfaces.html">
+    <b>Perceptrons and loss surfaces</b>
+    <span>Why geometry drives learning: twenty films, two critics, and a machine that learns whom to trust. About 45
+      minutes, six interactive figures.</span>
+    <img src="images/first-screen.png" alt="The lesson's first screen: title, subtitle, a picture of the films and of the loss landscape, and the route map.">
+  </a>
+  <p class="small">Get the skill: <a href="https://github.com/Legend101Zz/ground-up">github.com/Legend101Zz/ground-up</a></p>
+</main>
+</body>
+</html>
