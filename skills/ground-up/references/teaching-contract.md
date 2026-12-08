@@ -5,8 +5,8 @@ and both hold:
 
 - **Nothing is used before it is explained.** No term, symbol, library or acronym appears before a plain-words
   definition.
-- **Nothing hard is left out.** The lesson ends at real technical depth. When a step is hard, add rungs to the
-  ladder. Never lower the destination.
+- **Nothing hard is left out.** The lesson ends at real technical depth. When a step is hard, add more steps.
+  Never drop the hard part.
 
 Each rule below has a bad and a good example. The examples use topics other than the one you are teaching, so
 copy the move, not the content. Rules marked **Fault that taught it** came from a reviewed lesson; see
@@ -88,7 +88,7 @@ group's *leader* member), name the collision explicitly the second time, or avoi
 
 > **Fault that taught it (round 1):** the Kafka lesson used "leader" for both in one section and lost the reader.
 
-## 5. Every symbol earns its place
+## 5. Explain every symbol
 
 For each formula: name every symbol, give its shape or units, then substitute the running example's numbers and
 show the arithmetic. Use the formula slot (`data-formula`) from the template; the linter checks that it holds a
@@ -283,7 +283,12 @@ the check in words or show the code.
 
 ## Writing style that serves the contract
 
-- Sentences mostly under 25 words. Paragraphs of 1–4 sentences. Present tense, active voice.
+Sentence-level rules, with before-and-after examples and the lint checks that enforce them, are in
+`plain-english.md`. Read it before writing. In short:
+
+- Each new idea is said simply first, in everyday words, then exactly, with its term and formula.
+- One idea per sentence: an average under 14 words, at most 8% over 25 (lint fails the page otherwise).
+  Paragraphs of 1–4 sentences. Present tense, active voice.
 - Headings say what the section shows ("A single number can't separate these points"), not the topic name.
 - Numbers keep their units every time.
 - One term per concept. Do not alternate synonyms ("weights", "parameters", "coefficients") for one thing;
@@ -294,8 +299,9 @@ the check in words or show the code.
 The contract decides what is on the page; this decides whether anyone reads it. A beginner reads on when each part
 opens with something they can see, makes one move, and closes on a sentence they can keep.
 
-- **Open each part with a plain sentence that points at something.** "Here is the first big idea." "Start with a
-  task." Then the picture or the number, then the term.
+- **Open each part with a plain sentence about something the reader can see.** "Start with a task." "Look at
+  film 10." Then the picture or the number, then the term. A sentence that only announces ("Here is the first big
+  idea.") makes the reader wait; say the idea instead.
 - **One idea per paragraph**, about 40–90 words, with the idea's key phrase in `<strong>`. Lint warns over 120.
 - **Close each part with a `.key` box**: the part's idea in one to three sentences, in the real vocabulary.
 - **Formulas live in `.eq` cards** with a `<small>` line saying what the formula means in words. Inline math stays to

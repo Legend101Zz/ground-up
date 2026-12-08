@@ -23,8 +23,10 @@ A **smart beginner**: zero prior vocabulary, full intelligence. Two duties, both
 
 - **Nothing is used before it is explained.** No term, symbol, acronym, or library name before a plain definition.
 - **Nothing hard is left out.** The lesson ends at real depth: the actual math, the actual code, the edge cases,
-  the places where the simple picture is wrong. When something is hard, build more rungs. Never lower the
-  destination.
+  the places where the simple picture is wrong. When something is hard, add more steps. Never drop the hard
+  part.
+- **Every sentence is plain English.** Technical words for technical things, everyday words for everything else.
+  The reader should understand each sentence the first time they read it.
 
 ## Modes
 
@@ -35,7 +37,8 @@ A **smart beginner**: zero prior vocabulary, full intelligence. Two duties, both
 | an existing path (file, folder, repo) | Codebase mode | `references/codebase-mode.md` |
 | anything else | Concept mode (ideas, algorithms, protocols, systems) | `references/concept-mode.md` |
 
-Always read `references/teaching-contract.md` and `references/diagrams.md` before writing a lesson.
+Always read `references/teaching-contract.md`, `references/plain-english.md` and `references/diagrams.md` before
+writing a lesson.
 
 ## Workflow
 
@@ -55,8 +58,12 @@ Always read `references/teaching-contract.md` and `references/diagrams.md` befor
    `~/ground-up/lessons/<slug>.html` and fill it. Keep its runtime (`GU`), CSS and components (hero, route map,
    `.eq`, `.key`, `.lab`, `.try`, recap cards); add only lesson-specific CSS. The runtime numbers parts and figures
    and builds the route map and glossary; refer to a part or figure with `<a data-ref="its-id"></a>`.
+   Write one part at a time. When a part is done, read it again against `references/plain-english.md`, as if you
+   were saying it aloud to a friend, and rewrite every sentence you would not say out loud. Then start the next
+   part.
 5. **Verify, then fix what fails.** Run the two scripts; do not read their source, because each finding names the
-   rule and the line. Repeat until both pass:
+   rule and the line. Repeat until both pass, and fix the sentence warnings too (each marks a sentence a reader
+   will stumble on):
    - `node "${CLAUDE_SKILL_DIR}/scripts/lint_lesson.mjs" ~/ground-up/lessons/<slug>.html`
    - `node "${CLAUDE_SKILL_DIR}/scripts/render_lesson.mjs" ~/ground-up/lessons/<slug>.html`
      Then Read `contact-sheet.png` and `contact-sheet-dark.png` from the printed folder and look for overlap,
@@ -73,7 +80,7 @@ Always read `references/teaching-contract.md` and `references/diagrams.md` befor
 
 ```
 Lesson:   ~/ground-up/lessons/<slug>.html
-The idea: <three sentences, real vocabulary>
+The idea: <three plain sentences that use the real terms>
 Parts:    01 <idea title> · 02 <idea title> · … (the route map's titles)
 Checks:   lint PASS · render PASS (<n> figures, <m> controls exercised) · cold read: <k> items fixed
 Opened:   yes | no (GROUND_UP_NO_OPEN is set) | no (<reason>)
@@ -92,7 +99,7 @@ Every line reports what actually happened. Write "opened" only after running the
    inside a realistic set (15–40 points, a real-sized system) that the figures show.
 4. **Define on first use, then use the real word.** `<dfn data-def="one plain sentence">term</dfn>` at the first
    occurrence anywhere on the page (figures and the puzzle included). Afterwards use the proper term.
-5. **Every symbol earns its place.** For each formula (`data-formula` slot): name every symbol, give its shape or
+5. **Explain every symbol.** For each formula (`data-formula` slot): name every symbol, give its shape or
    units, substitute the running example's numbers, show the arithmetic.
 6. **No skipped steps.** Never write: simply, obviously, clearly, it turns out, just, magic, under the hood, as you
    know, it can be shown. Write the step. Out of scope? Say so in a "Taken on trust" box.
@@ -105,6 +112,12 @@ Every line reports what actually happened. Write "opened" only after running the
 11. **End with compression and a check.** Recap cards (the lesson in five to seven numbered sentences),
     misconceptions with corrections, five teach-back questions (explain, not recall) with hidden model answers,
     what to learn next.
+12. **Write plain English** (`references/plain-english.md`). Say each new idea simply first, in everyday words,
+    then exactly, with its term and formula. Give each sentence one idea, and vary the length: the page averages
+    under 14 words a sentence, with few over 25. A second thought gets its own sentence. Call each thing by one
+    name every time. Say literally what happens ("the loss goes down"). Set up a picture word ("bowl") once, with
+    a figure, and reuse it. Use only real terms, never a label you made up while working. Plain is not looser:
+    keep every condition, and check every "because" in the plain pass like any other claim.
 
 Every number on the page comes from the ground-truth script. Every figure uses the running example's numbers.
 
@@ -133,8 +146,9 @@ carries the rest (`teaching-contract.md` §14):
 
 - **First screen:** kicker, title, italic subtitle, a lead that says what the reader will see, meta chips, the
   **hero picture** (the lesson's central image from the running example's data), then the route map.
-- **Rhythm:** paragraphs of one idea (about 40–90 words), the key phrase in `<strong>`, a `.key` box ending each
-  part. Formulas sit in `.eq` cards with a one-line plain caption; inline math stays short.
+- **Rhythm:** sentences of one idea, paragraphs of one idea (about 40–90 words), the key phrase in `<strong>`, a
+  `.key` box ending each part. Plain English often takes more words than dense English. That is fine: keep every
+  idea and every step. Formulas sit in `.eq` cards with a one-line plain caption; inline math stays short.
 - **Math as text:** `<var>x</var><sub>1</sub>`, `<b class="vec">w</b>`, Unicode (− × · ≤ ‖ Σ). Use KaTeX
   (`\[ … \]`, loaded on demand) only for built-up fractions, sums with limits, roots over expressions, matrices.
 - **Figures** are cards: interactive ones are wide `.lab` cards with a title saying what to do, controls, a live
@@ -156,7 +170,7 @@ the case that breaks beats two figures. Controls live inside their `<figure>` so
   Explain only after two failed attempts, then retest the same idea from a different angle. Codebase mode: update
   each concept's rating in the journal as results come in (`codebase-mode.md` §6).
 - **`deeper on <part>`** / **`simpler on <part>`**: rewrite that part in place in the same file. Deeper
-  adds formal depth, proofs, edge cases. Simpler adds rungs and worked steps; it never removes the destination.
+  adds formal depth, proofs, edge cases. Simpler adds steps and worked examples; it never drops the hard part.
   Recompute any new numbers with the truth script, re-run lint and render, then say what changed in 2–4 bullets.
 - **`save state`**: write `~/ground-up/lessons/<slug>.state.md`: topic, lesson path, sections covered, quiz
   results per concept (confused / learning / confident), misconceptions seen, open questions, the next step, and
@@ -172,12 +186,13 @@ too. No HTML, no lint.
 
 `examples/` holds the best finished lesson from testing. Before building your first figure, read
 `examples/README.md` (what to match, and what in the example is wrong), then skim the lesson and match its look,
-its depth, its worked arithmetic and its linked figures. If its topic is yours, build your own running example and
-wording; never copy from it.
+its depth, its worked arithmetic, its linked figures and its plain sentences. If its topic is yours, build your
+own running example and wording; never copy from it.
 
 ## Files
 
 - `references/teaching-contract.md`: every rule with a bad and a good example. Read before writing.
+- `references/plain-english.md`: how each sentence is written, with before-and-after examples. Read before writing.
 - `references/diagrams.md`: shape-to-visual table, SVG rules, stepper / slider / drag / linked-view / contour /
   clickable-code patterns. Read before drawing.
 - `references/concept-mode.md`: sizing, the hard part, ground truth, running example, plan outline.

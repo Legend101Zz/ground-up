@@ -17,6 +17,8 @@ the three paths.
 - Fix every UNDEFINED item: add a `<dfn data-def>`, a symbols-table row, or remove the term.
 - Fix every TRUST item: add the missing step, or add a "Taken on trust" box that says why it is out of scope.
 - Fix every CONTRADICTION and every unanswerable teach-back question.
+- Rewrite every HARD TO READ sentence by the rules in `plain-english.md`. Fix the cause it names, not only that
+  sentence: if it says two names were used for one thing, pick one name and use it everywhere.
 - Then re-run lint and render. Do not start a second cold read unless more than a third of the page changed.
 
 In quick mode, or when no subagent tool exists, do the cold read yourself in a separate pass that reads the page
@@ -35,7 +37,7 @@ Read ONLY: <LESSON PATH> (top to bottom, in order), and the screenshots in <CHEC
 fig-NN*.png), because you cannot click the figures. No web, no other files. Read files directly; write nothing.
 If you must write, write only inside <WORK FOLDER>/cold-read/, never in /tmp or a shared scratch folder.
 
-Report, under 700 words, exactly these sections:
+Report, under 900 words, exactly these sections:
 1. UNDEFINED: every term, symbol, operator, config name, error code, API name, or acronym used before or without a
    plain definition, including figure labels and "Where next". For each: the word, the section where it first
    appears, and where it is defined later, if anywhere.
@@ -46,4 +48,8 @@ Report, under 700 words, exactly these sections:
    table vs prose, contents vs headings), and claims that look stronger than the page shows (always, never, only,
    exactly, first).
 5. LOST: the one place you got lost hardest.
+6. HARD TO READ: up to 12 sentences you had to read twice, or that tired you. For each: the part, the first eight
+   words, and the cause: too long, packs several ideas, a word used in an odd sense, two names for one thing, a
+   figure of speech the page never set up, a formula inside a long sentence, or it says nothing. Also name any
+   word you understood only because you already knew the field.
 ```

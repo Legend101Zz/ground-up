@@ -24,3 +24,21 @@ placeholder, so SKILL.md avoids it.
 symbols table and a substitution; `data-analogy` must hold its breaking point; `<dfn data-def>` builds the
 glossary), and a dependency-free render check that clicks every control and drags every handle to catch dead
 controls and broken linked views.
+
+## Plain English (round 4, 2026-12-08)
+
+Read as reference only. Patterns were taken; no text was copied. The rules are in `references/plain-english.md`.
+
+| Source | Adopted | Left out |
+|---|---|---|
+| JCarterJohnson `unslop-ai-text` (Reddit study of 7,984 posts on spotting AI text) | Readers' top named signs: the dash, "not X, it's Y", even sentence rhythm, the five-paragraph shape, stock words. Fix a dash with a full stop or comma, not a colon. Over-correction (choppy fragments) is its own sign. Count by density, not single hits. | Its voice registers and "pin a speaker" method (a lesson has one register). Its Python scanner. |
+| Anthropic prompting guides, Fable 5 and 5.2 | Write for a reader with no context. No made-up labels. Readable beats short. Positive examples beat bans. Hard word caps make prose choppy, so lint uses a page average. Prompt style may carry into output style, so the skill's own text is plain. | Agent-report formatting advice. |
+| Arize 2026, Opus 5 vs 5.5 posts | The tics are moves (announcing importance, contrast reframes, signposts, stock metaphors), not words; a phrase list caught 6%. Removed tics come back as others (lists of three, bold-label bullets). | |
+| Reinhart et al., PNAS 2025 | Instruction-tuned models overuse nouns made from verbs and "-ing" clauses, and do not reliably imitate a sample style when asked. So the rules are explicit and checked. | |
+| ISO 24495-1, GOV.UK, US Plain Language Guidelines, Simple English Wikipedia | One idea per sentence; split over 25 words; explain a specialist term at first use; the same term every time; "simple English is not shorter English". | Simple English Wikipedia's bans on "you" and contractions (a lesson talks to the reader). |
+| McNamara et al. 1996, Ozuru et al. 2005, Britton & Gülgöz 1991, Gilabert et al. 2005 | Beginners gain from explicit links: repeat the noun, write the connective, keep one term per thing, old before new; then ask the reader to make one link. | |
+| Mayer's multimedia principles | Signaling through content, coherence, pre-training, personalization ("you"). | |
+
+**Tried and left out:** a rare-word check against a frequency list (English Wikipedia top 10,000, MIT). It flagged
+real jargon ("parabola", "stochastic") but also "can't", "yourself", "messy" and "downhill", because encyclopedia
+text rarely uses them. Too noisy to act on; undefined terms stay with `<dfn>` and the cold reader.

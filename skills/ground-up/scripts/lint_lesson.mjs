@@ -77,6 +77,8 @@ const dfns = [];
 const defSites = [];
 const spineLabels = [];
 let hero = null;
+const PROSE_TAGS = new Set(['p', 'li', 'dd', 'figcaption', 'blockquote', 'summary', 'h2', 'h3']);
+const prose = [];
 const ids = new Set();
 const sections = [];
 let predicts = 0, teachbacks = 0;
@@ -107,6 +109,11 @@ function closeEntry(e, pos) {
     const w = words(e.text);
     if (w > 120) warn('dense-paragraph', `paragraph of ${w} words: split it so each paragraph carries one idea (about 40–90 words)`, e.start);
   }
+  // Prose blocks for the plain-English checks: the innermost text block, outside code, maths cards, nav and SVG.
+  if (PROSE_TAGS.has(e.name) && !e.hasBlockChild && !hasAncestor((x) => ['pre', 'code', 'svg', 'nav', 'script', 'style'].includes(x.name) || (x.attrs.class || '').split(/\s+/).includes('eq') || x.attrs.id === 'glossary')) {
+    prose.push({ tag: e.name, text: e.text.replace(/\s+/g, ' ').trim(), start: e.start });
+  }
+  if (PROSE_TAGS.has(e.name)) for (const x of stack) x.hasBlockChild = true;
   if (e.name === 'header' && e.classes.has('hero')) hero = { fig: e.classes.has('hero-fig'), toc: e.tags.has('nav') };
   if (a['data-spine'] !== undefined) {
     sections.push({ spine: a['data-spine'], id: a.id, start: e.start, ok: e.tags.has('figure') || e.attrNames.has('data-worked'), h2: e.h2 || '', classes: e.classes, tags: e.tags, text: e.text });
@@ -344,6 +351,84 @@ if (spineLabels.length) warn('numbering', `${spineLabels.length} .spine-label he
 const refs = [...masked.matchAll(/\b(?:Figure|Fig\.|Part|[Ss]ection)\s+\d+(?:\.\d+)?\b/g)];
 if (refs.length) warn('numbering', `${refs.length} hand-typed references like "${refs[0][0]}" ("…${snip(body, refs[0].index)}…"); write <a data-ref="id"></a> so the number is filled in`);
 
+// ---------- plain English ----------
+// Calibrated on the perceptron pages: the no-skill page the owner called "damn good" averages 13 words a sentence
+// with 6% over 25 words; the round-3 skill page averaged 17.5 with 19% over 25, and three times the bracketed asides.
+const SENT_SPLIT = /(?<=[.?!])["”’)]?\s+(?=["“‘(]?[A-Z0-9])/;
+const ABBR = /\b(e\.g|i\.e|etc|vs|cf|Dr|Mr|Ms|Fig|approx|no)\./g;
+const wordCount = (s) => s.split(/[\s ]+/).filter((w) => /[A-Za-z]{2,}|\d/.test(w) || /^(a|A|I)$/.test(w)).length;
+const sentences = [];
+let proseWords = 0;
+for (const b of prose) {
+  if (b.tag === 'h2' || b.tag === 'h3') continue;
+  const t = b.text.replace(ABBR, (m) => m.replace('.', '·'));
+  for (const s of t.split(SENT_SPLIT)) {
+    const n = wordCount(s);
+    if (n < 2) continue;
+    sentences.push({ s: s.replace(/·/g, '.'), n, start: b.start });
+    proseWords += n;
+  }
+}
+const short = (s, len = 90) => (s.length > len ? s.slice(0, len) + '…' : s);
+if (sentences.length >= 40) {
+  const mean = proseWords / sentences.length;
+  const over25 = sentences.filter((x) => x.n > 25).length / sentences.length;
+  if (mean > 14 || over25 > 0.08) fail('sentence-length', `sentences average ${mean.toFixed(1)} words and ${(100 * over25).toFixed(0)}% run over 25 words; the limits are an average of 14 and 8% over 25. Split sentences so each says one thing (references/plain-english.md)`);
+  // Over-correction: a page of very short sentences reads as choppy and fake, which tires the reader too.
+  const tiny = sentences.filter((x) => x.n <= 5).length / sentences.length;
+  if (mean < 9 || tiny > 0.25) warn('choppy', `sentences average ${mean.toFixed(1)} words and ${(100 * tiny).toFixed(0)}% have five words or fewer: join fragments into whole sentences; mix short and medium`);
+  const long = sentences.filter((x) => x.n > 30);
+  long.slice(0, 12).forEach((x) => warn('long-sentence', `${x.n} words: split it so each sentence says one thing: "${short(x.s)}"`, x.start));
+  if (long.length > 12) warn('long-sentence', `and ${long.length - 12} more sentences over 30 words`);
+}
+// Asides in brackets make the reader hold two thoughts at once. Short glosses and coordinates are fine.
+let asides = 0;
+for (const b of prose) for (const m of b.text.matchAll(/\(([^()]*)\)/g)) if (wordCount(m[1]) >= 4 && /[A-Za-z]{3,}/.test(m[1])) asides++;
+if (proseWords > 1500 && (1000 * asides) / proseWords > 6) fail('asides', `${asides} bracketed asides of four or more words (${((1000 * asides) / proseWords).toFixed(1)} per 1000 words; keep it under 6): give each one its own sentence, or cut it`);
+let formulaSentences = 0;
+for (const x of sentences) {
+  if ((x.s.match(/;/g) || []).length >= 2) warn('semicolon-chain', `sentence joins three or more clauses with semicolons; write them as separate sentences: "${short(x.s)}"`, x.start);
+  // A reader flagged formulas inside long sentences as the hardest sentences left after round 4.
+  const ops = (x.s.match(/[=<>≤≥×÷±√²³∇Σ]|\s[−+]\s/g) || []).length;
+  if ((x.s.match(/=/g) || []).length >= 3 || (ops >= 3 && x.n > 18)) formulaSentences++, warn('maths-in-prose', `sentence carries a formula plus more: put the formula in an .eq card or its own short sentence, and keep this sentence for what it means: "${short(x.s)}"`, x.start);
+}
+if (proseWords > 1500 && (1000 * formulaSentences) / proseWords > 1) fail('maths-in-prose', `${formulaSentences} sentences carry a formula plus more (${((1000 * formulaSentences) / proseWords).toFixed(1)} per 1000 words; keep it at 1 or under): each is listed as a warning; move the formula into an .eq card or its own short sentence`);
+// The em dash is the most-cited sign of machine-written text, and it splices a second thought into a sentence.
+for (const b of prose) {
+  const m = b.text.match(/—| – /);
+  if (m) fail('dash', `dash in prose: use a full stop or a comma (not a colon or brackets): "…${short(b.text.slice(Math.max(0, m.index - 40)), 80)}"`, b.start);
+}
+// "Not X, it's Y" states a claim by denying another one first; say the claim.
+for (const x of sentences) {
+  const m = x.s.match(/\bnot (?:just|only|merely)\b|\b(?:isn't|is not|aren't|are not|wasn't|was not)\b[^.;:]{1,50}?[,;:]\s*(?:it's|it is|they're|they are|but)\b/i);
+  if (m) warn('not-x-but-y', `"not X, it's Y" pattern: state what it is, plainly: "${short(x.s)}"`, x.start);
+  const r = x.s.match(/\brather than (?:merely|just|simply)\b/i);
+  if (r) warn('not-x-but-y', `"rather than merely" pattern: state what it is, plainly: "${short(x.s)}"`, x.start);
+  // Announcing importance or talking about the text: delete the announcement and nothing is lost.
+  const a = x.s.match(/\bhere(?:'s|’s| is) (?:the (?:key|catch|thing|trick|twist|kicker|point|insight|big idea|first big idea)|why|what matters)\b|\bthis (?:is what|is why it) matters\b|\b(?:this|that|it) matters because\b|\bthe key (?:insight|point|takeaway|thing)\b|\b(?:crucially|importantly|notably)\b|\bin this (?:section|part|lesson),? we(?:'ll| will)\b|\blet(?:'s|’s) (?:dive|explore|unpack)\b/i);
+  if (a) warn('announce', `"${a[0]}" announces instead of saying: delete it and start with the point: "${short(x.s)}"`, x.start);
+  // A tacked-on "-ing" ending hides the consequence; say it with "so" or in its own sentence.
+  const g = x.s.match(/, (?:ensuring|making|allowing|enabling|leaving|giving|causing|creating|letting|resulting in|forcing|keeping|turning)\b[^,.;]*[.?!]?$/i);
+  if (g) warn('ing-ending', `sentence ends on a tacked-on "${g[0].slice(2).split(' ')[0]}" clause: say the consequence with "so", or in its own sentence: "${short(x.s)}"`, x.start);
+}
+// Stock words: each has a plain word that says the same thing.
+const STOCK = [
+  [/\bdelv(?:e|es|ed|ing)\b/i, 'look at'], [/\butili[sz](?:e|es|ed|ing|ation)\b/i, 'use'], [/\bleverag(?:e|es|ed|ing)\b/i, 'use'],
+  [/\bfacilitat(?:e|es|ed|ing)\b/i, 'help, let'], [/\bseamless(?:ly)?\b/i, 'smooth, or cut it'], [/\btapestry\b/i, 'mix'],
+  [/\btestament\b/i, 'sign, proof'], [/\bmyriad\b/i, 'many'], [/\bplethora\b/i, 'many'], [/\bembark(?:s|ed|ing)?\b/i, 'start'],
+  [/\bunleash(?:es|ed|ing)?\b/i, 'let, start'], [/\bempower(?:s|ed|ing)?\b/i, 'let'], [/\bharness(?:ed|ing)\b|\bto harness\b/i, 'use'],
+  [/\bshowcas(?:e|es|ed|ing)\b/i, 'show'], [/\bunderscor(?:ed|ing)\b|\bunderscores (?:the|that|how|why|a|an)\b/i, 'show'],
+  [/\bfoster(?:s|ed|ing)?\b/i, 'help, build'], [/\bholistic(?:ally)?\b/i, 'whole'], [/\bmultifaceted\b/i, 'has many parts'],
+  [/\bpivotal\b/i, 'key, central'], [/\bintricate\b/i, 'detailed'], [/\bit(?:'s| is) worth noting\b/i, 'cut it, say the thing'],
+  [/\bin essence\b/i, 'cut it'], [/\bat its (?:core|heart)\b/i, 'cut it'], [/\bload-bearing\b/i, 'important, needed'],
+  [/\bcommenc(?:e|es|ed|ing)\b/i, 'start'], [/\bascertain(?:s|ed|ing)?\b/i, 'find out'], [/\bendeavou?r\b/i, 'try'],
+  [/\bprior to\b/i, 'before'], [/\bin order to\b/i, 'to'], [/\bsubsequently\b/i, 'then, later'], [/\bnumerous\b/i, 'many'],
+];
+for (const b of prose) for (const [re, plain] of STOCK) {
+  const m = b.text.match(re);
+  if (m) fail('plain-word', `"${m[0]}": use the plain word (${plain}): "…${short(b.text.slice(Math.max(0, m.index - 30)), 70)}"`, b.start);
+}
+
 // work files the reader never sees
 const wf = body.match(/\btruth\.(?:py|json|mjs)\b/);
 if (wf) fail('work-file', `the page mentions ${wf[0]}, a work file the reader cannot see; describe the check in words or show the code`);
@@ -355,5 +440,6 @@ for (const f of findings) {
   console.log(`${f.level} [${f.rule}]${f.line ? ' line ' + f.line : ''}: ${f.msg}`);
 }
 const nf = findings.filter((f) => f.level === 'FAIL').length, nw = findings.length - nf;
-console.log(`${nf === 0 ? 'PASS' : 'FAIL'} ${file}: ${nf} fail, ${nw} warn · ${sections.length} spine sections · ${predicts} predictions · ${teachbacks} teach-backs · ${dfns.length} dfn terms. Structure only: truth and teaching are checked by review.`);
+const proseLine = sentences.length ? ` · prose: ${sentences.length} sentences, ${(proseWords / sentences.length).toFixed(1)} words each on average, ${Math.round((100 * sentences.filter((x) => x.n > 25).length) / sentences.length)}% over 25, ${asides} asides` : '';
+console.log(`${nf === 0 ? 'PASS' : 'FAIL'} ${file}: ${nf} fail, ${nw} warn · ${sections.length} spine sections · ${predicts} predictions · ${teachbacks} teach-backs · ${dfns.length} dfn terms${proseLine}. Structure only: truth and teaching are checked by review.`);
 process.exit(nf ? 1 : 0);

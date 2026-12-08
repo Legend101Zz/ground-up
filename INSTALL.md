@@ -65,7 +65,10 @@ node <destination>/scripts/lint_lesson.mjs <destination>/examples/perceptrons-lo
 ```
 
 - The frontmatter must show `name: ground-up` and `disable-model-invocation: true`.
-- The lint command must end with a line starting `PASS`. (Skip it if Node 22+ is missing.)
+- The lint command must print a last line that starts with `PASS` or `FAIL` and names the example file. This
+  checks that the linter runs. The example fails one check added after it was built (`maths-in-prose`), so `FAIL`
+  with that one finding is expected. A Node error or exit code 2 means the install is broken. (Skip this check if
+  Node 22+ is missing.)
 
 If either check fails, report the exact output and stop.
 

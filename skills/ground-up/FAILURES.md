@@ -157,3 +157,40 @@ these rules change the look and the shape and keep every rigor rule.
   (teaching-contract.md · §12). Untested: no round after this one.
 
 Round 3 regenerated only the perceptron lesson with these rules. The Kafka and Express lessons were not rebuilt.
+
+## Round 4: plain English (2026-12-08)
+
+The owner asked for lessons in "nice simple language": in-depth and technical, but easy to read. They cited reader
+reports that recent models write dense, jargon-heavy text that is tiring to decode. Research notes are in
+`RESEARCH.md`; the rules are in `references/plain-english.md`.
+
+- **The round-3 page passed every check yet averaged 15.7 words per sentence (the liked no-skill page: 12.4), with
+  13% over 25 words (5%), nested definitions, formulas inside long sentences, and figures of speech the page never
+  set up ("fan of flat terraces", "two clamps cross")** (owner request; measured) → plain-english.md; contract rule
+  12; lint `sentence-length`, `asides`, `dash`, `plain-word` (fail) and `long-sentence`, `semicolon-chain`,
+  `not-x-but-y`, `announce`, `ing-ending`, `choppy` (warn); cold read reports HARD TO READ sentences.
+- **The skill's own text used the figures of speech it now forbids ("rungs", "destination", "earns its place"),
+  and the contract recommended the announcing opener "Here is the first big idea."** (self-review; Anthropic's
+  guides say prompt style can carry into output) → skill text rewritten plainly; §14 opener advice changed.
+- **Lint skipped every paragraph after the first formula card in a part, because classes are copied up to parent
+  elements** (calibration) → prose checks read each element's own class.
+
+Tested. Micro-test: one Bloom-filter part written five times with the old skill and five with the new. New:
+10.3–11.2 words per sentence, 0% over 25 in all five. Old: 12.0–15.1 words, 0–13% over 25. Full run: the
+perceptron lesson rebuilt ($16.98, 51 minutes): 11.9 words per sentence, 3% over 25, 1 aside, lint and render
+pass. A blind reader, not told which page was newer, found the new page "clearly" easier: one sentence it had to
+reread per 165 words, against one per 100. It also said the new page taught more. The expert matched every
+recomputed number and judged the new page deeper than round 3, with the hard part taught in full.
+
+- **The reader's hardest remaining sentences carried a formula and then kept going; the run left its
+  `maths-in-prose` warnings unfixed** (blind reader) → `maths-in-prose` now also catches formula-plus-more
+  sentences and fails above 1 per 1000 words; SKILL.md step 5 says to fix sentence warnings too. Untested.
+- **Two of the expert's errors came from plain writing: a tidy invented cause ("morning 1's arrow is long, so the
+  rule swings far", though length changes no call) and a dropped condition ("the least curved direction decides
+  how many steps", true only for small steps)** (expert reviewer) → "Plain is not looser" (plain-english.md §1;
+  contract rule 12). Untested.
+- **The round-3 rules for claims held only in part: a recap-style overgeneralization returned ("shrink any reading
+  ten times and the least number of updates grows about a hundred times"; humidity ÷10 gives 12 updates, not
+  300)** (expert reviewer) → no new rule; the claims audit (concept-mode.md §3) already covers it.
+
+Tried and left out: a rare-word check against a word-frequency list (see RESEARCH.md).
